@@ -361,7 +361,7 @@ function liveBadge(){
   const n=[...LIVE.buses.values()].filter(b=>!city||b.city===city).length;
   el.hidden=tab==='recargas'||(city&&city!==(LIVE.cfg.ciudad||'torreon'));
   el.className='pill live'+(LIVE.demo?' demo':LIVE.err?' off':'');
-  el.innerHTML=LIVE.demo?`<i></i>SIMULACIÓN · ${n} camiones`:LIVE.err?'Sin señal de camiones':`<i></i>EN VIVO · ${n} camiones`;
+  el.innerHTML=LIVE.demo?`<i></i>SIMULACIÓN · ${n} ${n===1?'camión':'camiones'}`:LIVE.err?'Sin señal de camiones':`<i></i>EN VIVO · ${n} ${n===1?'camión':'camiones'}`;
   el.title=LIVE.demo?'Camiones simulados para revisar el diseño; no son reales.':'Ubicación de las unidades reportada por GPS (Kronh).';
 }
 const haceTxt=s=>s==null?'':s<60?`hace ${s} s`:s<3600?`hace ${Math.round(s/60)} min`:`hace ${Math.round(s/3600)} h`;

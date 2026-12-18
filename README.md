@@ -1,6 +1,6 @@
 # Mapa de rutas de transporte en México
 
-Mapa web de rutas de transporte urbano de Torreón, Monterrey, Cd. Juárez y Campeche, con ubicación en tiempo real, rutas cercanas y puntos de recarga.
+Mapa web de rutas de transporte urbano de Torreón, Monterrey, Cd. Juárez y Campeche, con ubicación en tiempo real, rutas cercanas, puntos de recarga con "Cómo llegar" y camiones en tiempo real (Kronh).
 
 Sitio: https://angelflores-ux.github.io/mapa-rutas-mexico/
 
@@ -10,4 +10,4 @@ Fuentes de datos:
 - Puntos de recarga: DENUE, INEGI.
 - Mapa base: © OpenStreetMap, © CARTO.
 
-Más detalles en LEEME.txt.
+Instalación en servidor propio: **INSTALACION_TI.md**. Más detalles en LEEME.txt.

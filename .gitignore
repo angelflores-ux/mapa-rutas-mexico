@@ -1,0 +1,5 @@
+.env
+servidor/.env
+node_modules/
+.wrangler/
+_prueba/
