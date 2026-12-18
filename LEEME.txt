@@ -46,3 +46,13 @@ Abrir index.html con doble clic NO funciona: el navegador bloquea la carga de lo
 AGREGAR O CAMBIAR UNA CIUDAD
 1) Poner su archivo en data/<id>.json con trazos {ruta, ramal, sentido, km, nota, c: [[[lon,lat],...]]}.
 2) Agregarla en data/ciudades.json con id, nombre, estado, fuente, completo, bounds [oeste,sur,este,norte] y n (número de rutas).
+
+CAMIONES EN TIEMPO REAL (KRONH)
+  Preparado, falta conectarlo. Ver kronh-proxy/INSTALAR.txt.
+  - kronh-proxy/worker.js: intermediario (Cloudflare Worker) que guarda las credenciales de Kronh
+    como secretos y entrega al mapa solo unidad, ruta, posición, velocidad, rumbo y antigüedad.
+  - data/envivo.json: "url" del intermediario (vacío = apagado) y emparejado de rutas.
+  - ?demo=1 en el enlace muestra camiones simulados para revisar el diseño.
+  - En el mapa: letrero "EN VIVO · N camiones", camiones con el color y número de su ruta,
+    al tocar uno se ve unidad, velocidad y hace cuánto reportó; al elegir una ruta solo se ven sus
+    camiones; en "Cerca de mí" se ve a qué distancia está el camión más cercano de cada ruta.

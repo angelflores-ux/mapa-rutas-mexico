@@ -1,0 +1,14 @@
+name = "kronh-camiones"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Cambiar si Kronh da otra dirección para producción
+KRONH_BASE = "https://developer2.kronh.com/KRONHApi"
+ALLOWED_ORIGINS = "https://angelflores-ux.github.io,http://localhost:8080"
+CADA = "10"
+MAX_MIN = "15"
+
+# El usuario y la contraseña NO van aquí. Se cargan como secretos:
+#   npx wrangler secret put KRONH_USER
+#   npx wrangler secret put KRONH_PASS

@@ -1,0 +1,73 @@
+CAMIONES EN TIEMPO REAL CON KRONH — GUÍA DE INSTALACIÓN
+========================================================
+
+Cómo funciona
+-------------
+  Mapa público (GitHub Pages)  ->  Intermediario (Cloudflare Worker)  ->  API de Kronh
+  El mapa NUNCA ve el usuario, la contraseña ni el Token de Kronh. Solo recibe:
+  unidad, ruta, posición, velocidad, rumbo y hace cuánto reportó.
+
+Antes de empezar
+----------------
+  1. Un usuario de Kronh SOLO DE CONSULTA para este mapa (que vea las unidades
+     urbanas de Torreón). No uses una cuenta personal ni de administrador.
+  2. Aprobación de Urbani / concesionarios para mostrar la ubicación de las
+     unidades en una página pública.
+  3. Confirmar con Kronh la dirección de la API de producción. La documentación
+     está en developer2.kronh.com (puede ser de desarrollo). Si es otra, cámbiala
+     en wrangler.toml (KRONH_BASE).
+  4. Instalar Node.js (https://nodejs.org, versión LTS).
+  5. Una cuenta de Cloudflare (gratis): https://dash.cloudflare.com/sign-up
+
+Instalación (una sola vez)
+--------------------------
+  Abre PowerShell en esta carpeta (kronh-proxy) y ejecuta:
+
+    npx wrangler login
+        (abre el navegador para entrar a tu cuenta de Cloudflare)
+
+    npx wrangler secret put KRONH_USER
+        (te pide el usuario de Kronh: escríbelo ahí, no en ningún archivo)
+
+    npx wrangler secret put KRONH_PASS
+        (te pide la contraseña de Kronh)
+
+    npx wrangler deploy
+        (publica el intermediario; al final muestra una dirección como
+         https://kronh-camiones.TU-CUENTA.workers.dev)
+
+  Revisa que conecte abriendo en el navegador:
+    https://kronh-camiones.TU-CUENTA.workers.dev/salud      -> {"ok":true,...}
+    https://kronh-camiones.TU-CUENTA.workers.dev/vehiculos  -> lista de camiones
+    https://kronh-camiones.TU-CUENTA.workers.dev/rutas      -> rutas como las nombra Kronh
+
+Conectar el mapa
+----------------
+  En data/envivo.json pon la dirección del intermediario:
+    "url": "https://kronh-camiones.TU-CUENTA.workers.dev"
+  Sube el cambio (git commit + git push). En 1-2 minutos el mapa muestra
+  "EN VIVO · N camiones".
+
+Emparejar rutas de Kronh con las del mapa
+-----------------------------------------
+  El mapa toma el número de la ruta de Kronh (por ejemplo "R-01" o "Ruta 1")
+  y lo empareja con la ruta del mapa que empieza con ese número ("01 Alianza").
+  Si alguna no coincide (sale en gris), agrégala a mano en data/envivo.json:
+    "rutas": { "NOMBRE EN KRONH": "01 Alianza", "OTRA": "02 Alianza Satélite" }
+  Usa /rutas del intermediario para ver cómo las nombra Kronh.
+
+Ajustes (wrangler.toml)
+-----------------------
+  CADA     segundos entre consultas a Kronh (10 por omisión). Aunque muchas
+           personas abran el mapa, Kronh recibe una consulta cada CADA segundos.
+  MAX_MIN  minutos sin reportar para ocultar una unidad (15 por omisión).
+  ALLOWED_ORIGINS  sitios que pueden leer los datos.
+
+Revisar el diseño sin Kronh
+---------------------------
+  Agrega ?demo=1 al enlace del mapa: muestra camiones SIMULADOS sobre las rutas
+  de Torreón, con el letrero "SIMULACIÓN". No son camiones reales.
+
+Si cambias la contraseña de Kronh
+---------------------------------
+  npx wrangler secret put KRONH_PASS   (y escribe la nueva)
