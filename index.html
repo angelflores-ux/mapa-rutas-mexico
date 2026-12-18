@@ -91,7 +91,9 @@ h1{margin:0 auto 10px;font-size:24px;font-weight:700;line-height:1.2}
 .brand{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:#fff;color:var(--ink2);font-size:13px;font-weight:600;box-shadow:var(--card)}
 .brand[aria-pressed=false]{background:rgba(255,255,255,.18);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .badge{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
-.row .d.walk{color:var(--violet);font-weight:600;font-size:12px;text-align:right}
+.row .d.walk{color:var(--violet);font-weight:600;font-size:12px;text-align:right;display:grid;justify-items:end;gap:4px}
+.go{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#6a35e6,#7c4dff);color:#fff;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;min-height:30px}
+.pop-go{margin-top:8px;width:100%;justify-content:center}
 .lbl{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;margin:0}
 .maplibregl-popup-content{border-radius:14px;box-shadow:var(--card);font:13px/1.4 Inter,system-ui,sans-serif;color:var(--ink);padding:10px 12px}
 .maplibregl-popup-content b{color:var(--ink2)}
@@ -318,7 +320,8 @@ function loadRec(){
 function showPt(p,ll){
   popup?.remove();
   const el=document.createElement('div');
-  el.innerHTML=`<b>${esc(BR[p.c].n)}</b><br>${esc(p.n)}<br><span style="color:#6b7280">${esc(p.d)}</span>`;
+  el.innerHTML=`<b>${esc(BR[p.c].n)}</b><br>${esc(p.n)}<br><span style="color:#6b7280">${esc(p.d)}</span><br><button class="go pop-go">${WICON}Cómo llegar</button>`;
+  el.querySelector('.pop-go').onclick=()=>{if(selP?.id!==p.id&&p.id)openPt(p.id,p.city||city);routeTo()};
   popup=new maplibregl.Popup({offset:12,closeButton:false,maxWidth:'260px'}).setLngLat(ll).setDOMContent(el).addTo(map);
 }
 function mode(){
@@ -352,11 +355,13 @@ function renderRec(pane){
   const dist=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
   pane.innerHTML=`<div class="sh-top"><p class="lbl">CERCA DE TI</p><small style="margin-left:auto">${d.puntos.length.toLocaleString('es-MX')} puntos en ${esc(c.nombre)}</small></div>`+
     (me?'':`<div class="info">Activa tu ubicación para ver los puntos más cercanos a ti. Mientras, ves los más cercanos al centro del mapa. <button id="askLoc">Activar ubicación</button></div>`)+
-    '<div class="rows">'+ps.map(({p,m})=>`<button class="row" data-pid="${esc(p.id)}"><span class="badge" style="background:${BR[p.c].col}">${BR[p.c].l}</span><span class="t"><b>${esc(BR[p.c].n)}</b><span>${esc(p.d||p.n)}</span></span><span class="d walk">${dist(m)}<br>${Math.max(1,Math.round(m/WALK))} min caminando</span></button>`).join('')+'</div>'+
+    '<div class="rows">'+ps.map(({p,m})=>`<div class="row" role="button" tabindex="0" data-pid="${esc(p.id)}"><span class="badge" style="background:${BR[p.c].col}">${BR[p.c].l}</span><span class="t"><b>${esc(BR[p.c].n)}</b><span>${esc(p.d||p.n)}</span><span>${dist(m)} · ${Math.max(1,Math.round(m/WALK))} min caminando</span></span><span class="d walk"><button class="go" data-go="${esc(p.id)}">${WICON}Cómo llegar</button></span></div>`).join('')+'</div>'+
     `<div class="info">Fuente: ${esc(d.fuente)}.</div>`;
   if(!me)$('askLoc').onclick=startLoc;
 }
-$('pane').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(b&&R)openPt(b.dataset.pid,city)});
+$('pane').addEventListener('click',e=>{if(!R)return;const g=e.target.closest('[data-go]');if(g){openPt(g.dataset.go,city);routeTo();return}const b=e.target.closest('[data-pid]');if(b)openPt(b.dataset.pid,city)});
+$('pane').addEventListener('keydown',e=>{const b=e.target.closest?.('[data-pid]');if(b&&e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPt(b.dataset.pid,city)}});
+const WICON='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m9.8 8.9-2.8 14h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>';
 
 // ---------- Ficha de sucursal y ruta a pie ----------
 const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
@@ -399,6 +404,7 @@ async function routeTo(){
   if(selP?.id!==p.id)return;
   walkLoading=false;render();$('sheet').scrollTop=0;
   // Encuadra la ruta completa cuando la hoja ya tiene su tamaño final
+  if(walk?.bb){popup?.remove();popup=null}
   if(walk?.bb)requestAnimationFrame(()=>{follow=false;map.stop();map.fitBounds(walk.bb,{padding:pad(),maxZoom:17,duration:700})});
 }
 function renderPt(pane){
