@@ -1,0 +1,48 @@
+MAPA DE RUTAS DE TRANSPORTE EN MÉXICO
+=====================================
+
+Página web con el mapa de rutas de Torreón, Monterrey, Cd. Juárez y Campeche.
+- Diseño igual al de gps-web.urbani.io: encabezado morado "¿A dónde vas?", letra Inter, tarjetas blancas
+  y barra inferior (Inicio, Cerca de mí, Ciudades).
+- Mapa claro de calles CARTO Voyager (el mismo que usa gps-web.urbani.io), sin vista satélite.
+  Ojo: CARTO es gratis para uso no comercial; para uso comercial pide licencia (Urbani ya lo usa en gps-web).
+- Arriba: buscador, selector de ciudad, botón azul de ubicación y "Ver rutas cerca de mí"
+  (pide permiso, sigue al usuario en tiempo real y lista las rutas a menos de 600 m con su distancia).
+- Abajo: lista de rutas de la ciudad, sus ramales y sentidos.
+- Pestaña Recargas (como gps-web.urbani.io/recarga): puntos de recarga agrupados en el mapa, filtros por tienda
+  y lista "Cerca de ti" con distancia y minutos caminando.
+  Datos: DENUE del INEGI (scripts/recargas_denue.py), las mismas cadenas que muestra Urbani en cada ciudad:
+  Torreón = OXXO 208, 7-Eleven 47, Six 95 y Soriana 13 (363). Urbani solo muestra Soriana en Torreón:
+  confirmar con el equipo que OXXO, 7-Eleven y Six sí reciben recargas ahí.
+  Monterrey = OXXO, 7-Eleven, Six y Soriana (5,756). Juárez y Campeche: sin puntos todavía.
+  Lista de Torreón en Excel: Puntos_Recarga_Torreon.xlsx (scripts/recargas_excel.py).
+
+CONTENIDO
+- index.html ............ la página
+- data/ciudades.json .... lista de ciudades (nombre, fuente, área)
+- data/<ciudad>.json .... trazos de cada ciudad
+- data/osm/ ............. descarga original de OpenStreetMap
+- scripts/osm_rutas.py .. vuelve a descargar Monterrey, Juárez y Campeche de OpenStreetMap
+- scripts/preparar_datos.py .. arma data/*.json (Torreón sale de Torreon\Sistema_Web\rutas.json)
+
+FUENTES DE DATOS
+- Torreón: Muévete por Torreón (mueveteportorreon.com), datos al 14 dic 2026. Completo (27 rutas, 41 ramales).
+  Faltan 04 B, 09 B y 28 A porque la página no tiene su recorrido.
+- Monterrey, Cd. Juárez y Campeche: OpenStreetMap. INCOMPLETO (Metro y algunas rutas en Monterrey,
+  JuárezBús y algunas en Juárez, 1 en Campeche). Cambiar por los datos del equipo cuando los tengamos.
+
+PARA PONERLA EN LÍNEA
+La ubicación del usuario SOLO funciona con https://. Cualquiera de estas opciones sirve:
+1) Netlify Drop (lo más rápido): abrir app.netlify.com/drop y arrastrar esta carpeta completa.
+2) GitHub Pages: subir la carpeta a un repositorio y activar Pages en Settings > Pages.
+3) Servidor de Urbani: copiar la carpeta tal cual a cualquier servidor web con https.
+
+PARA PROBARLA EN LA COMPUTADORA
+Abrir una terminal en esta carpeta y correr:
+    python -m http.server 8000
+y entrar a http://localhost:8000 (en localhost la ubicación también funciona).
+Abrir index.html con doble clic NO funciona: el navegador bloquea la carga de los datos.
+
+AGREGAR O CAMBIAR UNA CIUDAD
+1) Poner su archivo en data/<id>.json con trazos {ruta, ramal, sentido, km, nota, c: [[[lon,lat],...]]}.
+2) Agregarla en data/ciudades.json con id, nombre, estado, fuente, completo, bounds [oeste,sur,este,norte] y n (número de rutas).

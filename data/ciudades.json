@@ -1,0 +1,58 @@
+[
+ {
+  "id": "torreon",
+  "nombre": "Torreón",
+  "estado": "Coahuila",
+  "fuente": "Muévete por Torreón (datos al 14 dic 2026)",
+  "completo": true,
+  "bounds": [
+   -103.4888,
+   25.4379,
+   -103.3111,
+   25.6392
+  ],
+  "n": 27
+ },
+ {
+  "id": "monterrey",
+  "nombre": "Monterrey",
+  "estado": "Nuevo León",
+  "fuente": "OpenStreetMap (incompleto)",
+  "completo": false,
+  "bounds": [
+   -100.3687,
+   25.6386,
+   -100.2021,
+   25.7692
+  ],
+  "n": 8
+ },
+ {
+  "id": "juarez",
+  "nombre": "Cd. Juárez",
+  "estado": "Chihuahua",
+  "fuente": "OpenStreetMap (incompleto)",
+  "completo": false,
+  "bounds": [
+   -106.5198,
+   31.5921,
+   -106.305,
+   31.7584
+  ],
+  "n": 11
+ },
+ {
+  "id": "campeche",
+  "nombre": "Campeche",
+  "estado": "Campeche",
+  "fuente": "OpenStreetMap (incompleto)",
+  "completo": false,
+  "bounds": [
+   -90.5394,
+   19.7923,
+   -90.4769,
+   19.8582
+  ],
+  "n": 1
+ }
+]
